@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáo viên - Cyber Mission</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-icon">👩‍🏫</div>
+      <div>
+        <h1>GIÁO VIÊN</h1>
+        <p>Theo dõi kết quả Cyber Mission</p>
+      </div>
+    </a>
+    <a class="btn btn-secondary small-btn" href="index.html">← Trang học viên</a>
+  </header>
+
+  <main class="container teacher-container">
+    <section class="teacher-login" id="teacher-login">
+      <div class="hero-card compact-card">
+        <div class="hero-badge">KHU VỰC GIÁO VIÊN</div>
+        <h2>Xem kết quả học viên</h2>
+        <p class="lead">Nhập khóa giáo viên đã đặt trong Google Apps Script.</p>
+
+        <div class="student-form">
+          <label for="teacher-key">Khóa giáo viên</label>
+          <input id="teacher-key" type="password" placeholder="Nhập khóa giáo viên" />
+          <button id="load-results-btn" class="btn btn-primary">XEM KẾT QUẢ →</button>
+          <p id="teacher-error" class="error-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="teacher-dashboard" class="screen">
+      <div class="dashboard-head">
+        <div>
+          <p class="eyebrow">BẢNG ĐIỀU KHIỂN</p>
+          <h2>Kết quả học viên</h2>
+        </div>
+        <div class="dashboard-actions">
+          <button id="refresh-btn" class="btn btn-secondary">↻ Làm mới</button>
+          <button id="export-btn" class="btn btn-primary">Xuất CSV</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><span>Đã hoàn thành</span><strong id="stat-total">0</strong></div>
+        <div class="stat-card"><span>Điểm trung bình</span><strong id="stat-average">0</strong></div>
+        <div class="stat-card"><span>Điểm cao nhất</span><strong id="stat-high">0</strong></div>
+        <div class="stat-card"><span>Đạt ≥ 50</span><strong id="stat-pass">0</strong></div>
+      </div>
+
+      <div class="filter-card">
+        <div>
+          <label for="search-input">Tìm học viên</label>
+          <input id="search-input" type="search" placeholder="Nhập họ tên hoặc lớp/ngành..." />
+        </div>
+        <div>
+          <label for="center-filter">Trung tâm</label>
+          <select id="center-filter">
+            <option value="">Tất cả</option>
+            <option value="Vị Thanh">Vị Thanh</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Họ tên</th>
+                <th>Lớp / Ngành</th>
+                <th>Trung tâm</th>
+                <th>Đúng</th>
+                <th>Điểm</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <p id="empty-message" class="empty-message hidden">Chưa có dữ liệu phù hợp.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>
