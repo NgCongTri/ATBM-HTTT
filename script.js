@@ -234,7 +234,7 @@ const questionsLevel2 = [
     category: "Lệnh Linux",
     title: "Tìm kiếm nội dung trong tập tin (grep)",
     text: "Lệnh nào dùng để tìm kiếm một dòng chứa từ khóa cụ thể bên trong các tập tin văn bản?",
-    visual: "$ grep "root" /etc/passwd\nroot:x:0:0:root:/root:/bin/bash",
+    visual: "$ grep \"root\" /etc/passwd\nroot:x:0:0:root:/root:/bin/bash",
     options: ["find", "grep", "cat", "echo"],
     correct: 1,
     explanation: "grep là công cụ mạnh mẽ để lọc và tìm kiếm chuỗi văn bản theo biểu thức hoặc từ khóa trong dòng lệnh."
@@ -300,7 +300,6 @@ const questionsLevel2 = [
   }
 ];
 
-// Bản đồ cấp độ
 const levels = {
   "1": {
     name: "Màn 1: Căn bản phòng máy",
@@ -472,7 +471,6 @@ function showResult() {
   }
   $("result-message").textContent = message;
 
-  // Thống kê linh hoạt theo danh mục
   const catStats = {
     "Mật khẩu": [0, 0],
     "Lệnh Linux": [0, 0],
