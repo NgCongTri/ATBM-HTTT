@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Mini game ôn tập An toàn và Bảo mật Hệ thống Thông tin." />
+  <title>Cyber Mission - Ôn tập An toàn thông tin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <h1>CYBER MISSION</h1>
+        <p>Ôn tập An toàn & Bảo mật Hệ thống Thông tin</p>
+      </div>
+    </a>
+    <div class="top-actions">
+      <div class="score-box">
+        <span>Điểm</span>
+        <strong id="score">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <section id="start-screen" class="screen active">
+      <div class="hero-card">
+        <div class="hero-badge" id="level-badge-desc">15 CÂU • TÙY CHỌN CẤP ĐỘ</div>
+        <h2 id="level-title-desc">Giải cứu phòng máy</h2>
+        <p class="lead" id="level-intro-desc">
+          Hoàn thành các thử thách về mật khẩu, lệnh Linux, quản trị người dùng
+          và phân quyền tập tin. Mỗi câu trả lời đúng sẽ được cộng điểm ngay.
+        </p>
+
+        <div class="topic-grid">
+          <div class="topic-card"><span>🔐</span><b>Mật khẩu & Bảo mật</b><small>Chính sách & Băm</small></div>
+          <div class="topic-card"><span>⌨️</span><b>Lệnh Linux</b><small>Thao tác & Tra cứu</small></div>
+          <div class="topic-card"><span>👥</span><b>User & Group</b><small>Quản trị & Phân quyền</small></div>
+          <div class="topic-card"><span>📁</span><b>Phân quyền file</b><small>chmod & chown</small></div>
+        </div>
+
+        <div class="student-form">
+          <label for="student-name">Họ và tên học viên</label>
+          <input id="student-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" maxlength="80" />
+
+          <label for="student-class">Lớp / Ngành</label>
+          <input id="student-class" type="text" placeholder="Ví dụ: CNTT K26" maxlength="80" />
+
+          <label for="mission-level">Chọn màn chơi (Cấp độ)</label>
+          <select id="mission-level">
+            <option value="1">🎮 Màn 1: Căn bản phòng máy (15 câu)</option>
+            <option value="2" selected>🔥 Màn 2: Quản trị User, Phân quyền & Linux (15 câu)</option>
+          </select>
+
+          <label for="center">Trung tâm học</label>
+          <select id="center">
+            <option value="">-- Chọn trung tâm --</option>
+            <option value="Vị Thanh">Vị Thanh</option>
+            <option value="Khác">Khác</option>
+          </select>
+
+          <div id="other-center-wrap" class="hidden">
+            <label for="other-center">Tên trung tâm khác</label>
+            <input id="other-center" type="text" placeholder="Nhập tên trung tâm" maxlength="80" />
+          </div>
+
+          <button id="start-btn" class="btn btn-primary">BẮT ĐẦU LÀM BÀI →</button>
+          <p id="start-error" class="error-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI GAME -->
+    <section id="game-screen" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="mission-label">Màn 1 • Câu 1/15</span>
+          <span id="student-display"></span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="question-meta">
+          <span id="category-badge" class="category-badge">LỆNH LINUX</span>
+          <span class="points">1 câu</span>
+        </div>
+
+        <h2 id="question-title">Câu hỏi</h2>
+        <p id="question-text" class="question-text"></p>
+        <div id="visual-box" class="visual-box"></div>
+        <div id="answers" class="answers"></div>
+
+        <div id="feedback" class="feedback hidden">
+          <div id="feedback-icon" class="feedback-icon"></div>
+          <div>
+            <h3 id="feedback-title"></h3>
+            <p id="feedback-text"></p>
+          </div>
+        </div>
+
+        <button id="next-btn" class="btn btn-primary hidden">CÂU TIẾP THEO →</button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <section id="result-screen" class="screen">
+      <div class="result-card">
+        <div class="trophy">🏆</div>
+        <p class="eyebrow" id="result-level-eyebrow">HOÀN THÀNH BÀI ÔN TẬP</p>
+        <h2>Cyber Mission Completed!</h2>
+
+        <div class="result-student">
+          <strong id="result-name"></strong>
+          <span id="result-meta"></span>
+        </div>
+
+        <div class="final-score">
+          <span>Điểm của bạn</span>
+          <strong id="final-score">0/100</strong>
+          <small id="correct-count">0/15 câu đúng</small>
+        </div>
+
+        <p id="result-message" class="result-message"></p>
+        <p id="submit-status" class="submit-status">Đang lưu kết quả...</p>
+
+        <div class="result-grid">
+          <div class="result-item"><span>🔐</span><b>Mật khẩu & Bảo mật</b><small id="cat-password">0/0</small></div>
+          <div class="result-item"><span>⌨️</span><b>Lệnh Linux</b><small id="cat-command">0/0</small></div>
+          <div class="result-item"><span>👥</span><b>User & Group</b><small id="cat-user">0/0</small></div>
+          <div class="result-item"><span>📁</span><b>Phân quyền</b><small id="cat-permission">0/0</small></div>
+        </div>
+
+        <div class="result-actions">
+          <button id="restart-btn" class="btn btn-secondary">↻ CHỌN MÀN KHÁC / LÀM LẠI</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Mini game học tập • An toàn và Bảo mật Hệ thống Thông tin</p>
+    <a href="teacher.html">Khu vực giáo viên</a>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
