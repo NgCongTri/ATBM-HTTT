@@ -300,6 +300,7 @@ const questionsLevel2 = [
   }
 ];
 
+// Bản đồ cấp độ
 const levels = {
   "1": {
     name: "Màn 1: Căn bản phòng máy",
@@ -324,74 +325,100 @@ let answered = false;
 let answers = [];
 
 const $ = (id) => document.getElementById(id);
-const startScreen = $("start-screen");
-const gameScreen = $("game-screen");
-const resultScreen = $("result-screen");
 
-// Toggle ô nhập trung tâm khác
-$("center").addEventListener("change", () => {
-  $("other-center-wrap").classList.toggle("hidden", $("center").value !== "Khác");
+// Khởi tạo sự kiện an toàn sau khi DOM tải xong
+document.addEventListener("DOMContentLoaded", () => {
+  const centerEl = $("center");
+  if (centerEl) {
+    centerEl.addEventListener("change", () => {
+      const otherWrap = $("other-center-wrap");
+      if (otherWrap) otherWrap.classList.toggle("hidden", centerEl.value !== "Khác");
+    });
+  }
+
+  const startBtn = $("start-btn");
+  if (startBtn) startBtn.addEventListener("click", startGame);
+
+  const nextBtn = $("next-btn");
+  if (nextBtn) nextBtn.addEventListener("click", nextQuestion);
+
+  const restartBtn = $("restart-btn");
+  if (restartBtn) restartBtn.addEventListener("click", restartGame);
 });
 
-// Sự kiện nút bấm
-$("start-btn").addEventListener("click", startGame);
-$("next-btn").addEventListener("click", nextQuestion);
-$("restart-btn").addEventListener("click", restartGame);
-
 function startGame() {
-  studentName = $("student-name").value.trim();
-  studentClass = $("student-class").value.trim();
-  currentLevel = $("mission-level").value;
-  const center = $("center").value;
-  const other = $("other-center").value.trim();
-  const error = $("start-error");
+  const nameEl = $("student-name");
+  const classEl = $("student-class");
+  const levelEl = $("mission-level");
+  const centerEl = $("center");
+  const otherEl = $("other-center");
+  const errorEl = $("start-error");
+
+  studentName = nameEl ? nameEl.value.trim() : "";
+  studentClass = classEl ? classEl.value.trim() : "";
+  currentLevel = levelEl ? levelEl.value : "1";
+  const center = centerEl ? centerEl.value : "";
+  const other = otherEl ? otherEl.value.trim() : "";
 
   if (!studentName || !studentClass || !center) {
-    error.textContent = "Vui lòng nhập họ tên, lớp/ngành và chọn trung tâm.";
+    if (errorEl) errorEl.textContent = "Vui lòng nhập họ tên, lớp/ngành và chọn trung tâm.";
     return;
   }
 
   if (center === "Khác" && !other) {
-    error.textContent = "Vui lòng nhập tên trung tâm.";
+    if (errorEl) errorEl.textContent = "Vui lòng nhập tên trung tâm.";
     return;
   }
 
   centerName = center === "Khác" ? `Khác - ${other}` : center;
-  currentQuestions = levels[currentLevel].questions;
+  currentQuestions = (levels[currentLevel] && levels[currentLevel].questions) ? levels[currentLevel].questions : questionsLevel1;
 
-  error.textContent = "";
+  if (errorEl) errorEl.textContent = "";
   currentQuestionIndex = 0;
   correctCount = 0;
   answered = false;
   answers = [];
 
   updateScore();
-  $("student-display").textContent = `${studentName} • ${levels[currentLevel].name}`;
-  showScreen(gameScreen);
+  const displayEl = $("student-display");
+  if (displayEl) displayEl.textContent = `${studentName} • ${levels[currentLevel].name}`;
+  
+  showScreen($("game-screen"));
   renderQuestion();
 }
 
 function renderQuestion() {
   answered = false;
   const q = currentQuestions[currentQuestionIndex];
+  if (!q) return;
 
-  $("mission-label").textContent = `Màn ${currentLevel} • Câu ${currentQuestionIndex + 1}/${currentQuestions.length}`;
-  $("progress-bar").style.width = `${((currentQuestionIndex + 1) / currentQuestions.length) * 100}%`;
-  $("category-badge").textContent = q.category.toUpperCase();
-  $("question-title").textContent = q.title;
-  $("question-text").textContent = q.text;
-  $("visual-box").textContent = q.visual || "";
+  const missionLabel = $("mission-label");
+  const progressBar = $("progress-bar");
+  const categoryBadge = $("category-badge");
+  const questionTitle = $("question-title");
+  const questionText = $("question-text");
+  const visualBox = $("visual-box");
+  const feedback = $("feedback");
+  const nextBtn = $("next-btn");
+  const answersBox = $("answers");
 
-  $("feedback").classList.add("hidden");
-  $("next-btn").classList.add("hidden");
-  $("answers").innerHTML = "";
+  if (missionLabel) missionLabel.textContent = `Màn ${currentLevel} • Câu ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+  if (progressBar) progressBar.style.width = `${((currentQuestionIndex + 1) / currentQuestions.length) * 100}%`;
+  if (categoryBadge) categoryBadge.textContent = q.category.toUpperCase();
+  if (questionTitle) questionTitle.textContent = q.title;
+  if (questionText) questionText.textContent = q.text;
+  if (visualBox) visualBox.textContent = q.visual || "";
+
+  if (feedback) feedback.classList.add("hidden");
+  if (nextBtn) nextBtn.classList.add("hidden");
+  if (answersBox) answersBox.innerHTML = "";
 
   q.options.forEach((option, index) => {
     const button = document.createElement("button");
     button.className = "answer-btn";
     button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
     button.addEventListener("click", () => selectAnswer(index, button));
-    $("answers").appendChild(button);
+    if (answersBox) answersBox.appendChild(button);
   });
 }
 
@@ -419,21 +446,29 @@ function selectAnswer(index, selectedButton) {
     isCorrect
   });
 
-  $("feedback-icon").textContent = isCorrect ? "✅" : "💡";
-  $("feedback-title").textContent = isCorrect ? "Chính xác!" : "Chưa chính xác";
-  $("feedback-text").textContent = q.explanation;
-  $("feedback").classList.remove("hidden");
+  const feedbackIcon = $("feedback-icon");
+  const feedbackTitle = $("feedback-title");
+  const feedbackText = $("feedback-text");
+  const feedback = $("feedback");
+
+  if (feedbackIcon) feedbackIcon.textContent = isCorrect ? "✅" : "💡";
+  if (feedbackTitle) feedbackTitle.textContent = isCorrect ? "Chính xác!" : "Chưa chính xác";
+  if (feedbackText) feedbackText.textContent = q.explanation;
+  if (feedback) feedback.classList.remove("hidden");
 
   updateScore();
 
   const nextBtn = $("next-btn");
-  nextBtn.textContent =
-    currentQuestionIndex === currentQuestions.length - 1 ? "XEM KẾT QUẢ →" : "CÂU TIẾP THEO →";
-  nextBtn.classList.remove("hidden");
+  if (nextBtn) {
+    nextBtn.textContent =
+      currentQuestionIndex === currentQuestions.length - 1 ? "XEM KẾT QUẢ →" : "CÂU TIẾP THEO →";
+    nextBtn.classList.remove("hidden");
+  }
 }
 
 function updateScore() {
-  $("score").textContent = getScore();
+  const scoreEl = $("score");
+  if (scoreEl) scoreEl.textContent = getScore();
 }
 
 function getScore() {
@@ -453,11 +488,18 @@ function nextQuestion() {
 
 function showResult() {
   const score = getScore();
-  $("result-level-eyebrow").textContent = `HOÀN THÀNH ${levels[currentLevel].name.toUpperCase()}`;
-  $("result-name").textContent = studentName;
-  $("result-meta").textContent = `${studentClass} • ${centerName}`;
-  $("final-score").textContent = `${score}/100`;
-  $("correct-count").textContent = `${correctCount}/${currentQuestions.length} câu đúng`;
+  const eyebrowEl = $("result-level-eyebrow");
+  const nameEl = $("result-name");
+  const metaEl = $("result-meta");
+  const finalScoreEl = $("final-score");
+  const correctCountEl = $("correct-count");
+  const messageEl = $("result-message");
+
+  if (eyebrowEl) eyebrowEl.textContent = `HOÀN THÀNH ${levels[currentLevel].name.toUpperCase()}`;
+  if (nameEl) nameEl.textContent = studentName;
+  if (metaEl) metaEl.textContent = `${studentClass} • ${centerName}`;
+  if (finalScoreEl) finalScoreEl.textContent = `${score}/100`;
+  if (correctCountEl) correctCountEl.textContent = `${correctCount}/${currentQuestions.length} câu đúng`;
 
   let message = "";
   if (score >= 90) {
@@ -469,7 +511,7 @@ function showResult() {
   } else {
     message = "Hãy đọc lại giải thích từng câu và thử lại một lần nữa nhé!";
   }
-  $("result-message").textContent = message;
+  if (messageEl) messageEl.textContent = message;
 
   const catStats = {
     "Mật khẩu": [0, 0],
@@ -487,17 +529,18 @@ function showResult() {
     }
   });
 
-  $("cat-password").textContent = `${catStats["Mật khẩu"][0]}/${catStats["Mật khẩu"][1]}`;
-  $("cat-command").textContent = `${catStats["Lệnh Linux"][0]}/${catStats["Lệnh Linux"][1]}`;
-  $("cat-user").textContent = `${catStats["User & Group"][0]}/${catStats["User & Group"][1]}`;
-  $("cat-permission").textContent = `${catStats["Phân quyền"][0]}/${catStats["Phân quyền"][1]}`;
+  if ($("cat-password")) $("cat-password").textContent = `${catStats["Mật khẩu"][0]}/${catStats["Mật khẩu"][1]}`;
+  if ($("cat-command")) $("cat-command").textContent = `${catStats["Lệnh Linux"][0]}/${catStats["Lệnh Linux"][1]}`;
+  if ($("cat-user")) $("cat-user").textContent = `${catStats["User & Group"][0]}/${catStats["User & Group"][1]}`;
+  if ($("cat-permission")) $("cat-permission").textContent = `${catStats["Phân quyền"][0]}/${catStats["Phân quyền"][1]}`;
 
-  showScreen(resultScreen);
+  showScreen($("result-screen"));
   saveResult(score);
 }
 
 async function saveResult(score) {
   const status = $("submit-status");
+  if (!status) return;
 
   if (typeof APP_CONFIG === "undefined" || !APP_CONFIG.SCRIPT_URL) {
     status.textContent = "⚠ Kết quả chưa được gửi về giáo viên (chưa cấu hình Script URL).";
@@ -540,18 +583,25 @@ async function saveResult(score) {
 }
 
 function restartGame() {
-  $("student-name").value = studentName;
-  $("student-class").value = studentClass;
+  const nameEl = $("student-name");
+  const classEl = $("student-class");
+  if (nameEl) nameEl.value = studentName;
+  if (classEl) classEl.value = studentClass;
   correctCount = 0;
   currentQuestionIndex = 0;
   answers = [];
   answered = false;
   updateScore();
-  showScreen(startScreen);
+  showScreen($("start-screen"));
 }
 
 function showScreen(screen) {
-  [startScreen, gameScreen, resultScreen].forEach(s => s.classList.remove("active"));
-  screen.classList.add("active");
+  const startScr = $("start-screen");
+  const gameScr = $("game-screen");
+  const resScr = $("result-screen");
+  [startScr, gameScr, resScr].forEach(s => {
+    if (s) s.classList.remove("active");
+  });
+  if (screen) screen.classList.add("active");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
